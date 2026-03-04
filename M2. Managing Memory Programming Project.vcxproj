@@ -125,6 +125,9 @@
   <ItemGroup>
     <ClCompile Include="M2. Managing Memory Programming Project.cpp" />
   </ItemGroup>
+  <ItemGroup>
+    <Text Include="student_data.txt" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

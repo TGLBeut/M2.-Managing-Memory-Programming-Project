@@ -1,55 +1,140 @@
 // M2. Managing Memory Programming Project.cpp
 // Programmer: Sean Greene
 // Date: 3/3/2026
+// Program:Course Grades Program
 // Requirements:
-// Create a C++ program that fills an array of integers and then calls a function named ReverseArray to dynamically create a new array containing the same values in reverse order.
-// The program must display both the original and reversed arrays using a print function.
-// The ReverseArray function must allocate memory dynamically using new and return a pointer to the reversed array.
-// The program must properly free the dynamically allocated memory using delete[] before it ends.
+// Read the number of students and number of tests from the first line of the input file.
+// Dynamically allocate an array of student structs based on the number of students.
+// Inside each struct, dynamically allocate an array to store that student’s test scores.
+// Calculate each student’s average, assign a letter grade, and output a formatted grade report.
+// Deallocate all dynamic memory in the correct order before the program terminates.
 
 #include <iostream>
-
+#include <fstream>
+#include <iomanip>
 using namespace std;
 
-int* ReverseArray(const int arr[], int size);
-void print(const int arr[], int size);
+struct Student
+{
+    string lastname;
+    int studentid;
+    int* testscores;
+    double average;
+    char lettergrade;
+};
+
+void Readdata(ifstream& infile, Student*& students, int& numstudents, int& numtests);
+void Calculateaverages(Student* students, int numstudents, int numtests);
+void Assigngrades(Student* students, int numstudents);
+void Printreport(const Student* students, int numstudents);
+void Deallocatememory(Student* students, int numstudents);
 
 int main()
 {
-    const int size = 5;
+    ifstream infile("student_data.txt");
 
-    int numbers[size] = { 10, 20, 30, 40, 50 };
+    if (!infile)
+    {
+        cout << "Error opening file." << endl;
+        return 1;
+    }
 
-    int* reversed = ReverseArray(numbers, size);
+    Student* students = nullptr;
+    int numstudents = 0;
+    int numtests = 0;
 
-    cout << "original array: ";
-    print(numbers, size);
+    Readdata(infile, students, numstudents, numtests);
+    Calculateaverages(students, numstudents, numtests);
+    Assigngrades(students, numstudents);
+    Printreport(students, numstudents);
+    Deallocatememory(students, numstudents);
 
-    cout << "reversed array: ";
-    print(reversed, size);
-
-    delete[] reversed;
+    infile.close();
 
     return 0;
 }
 
-int* ReverseArray(const int arr[], int size)
+void Readdata(ifstream& infile, Student*& students, int& numstudents, int& numtests)
 {
-    int* new_array = new int[size];
+    infile >> numstudents >> numtests;
 
-    for (int i = 0; i < size; i++)
+    students = new Student[numstudents];
+
+    for (int i = 0; i < numstudents; i++)
     {
-        new_array[i] = arr[size - 1 - i];
-    }
+        infile >> students[i].lastname;
+        infile >> students[i].studentid;
 
-    return new_array;
+        students[i].testscores = new int[numtests];
+
+        for (int j = 0; j < numtests; j++)
+        {
+            infile >> students[i].testscores[j];
+        }
+    }
 }
 
-void print(const int arr[], int size)
+void Calculateaverages(Student* students, int numstudents, int numtests)
 {
-    for (int i = 0; i < size; i++)
+    for (int i = 0; i < numstudents; i++)
     {
-        cout << arr[i] << " ";
+        int sum = 0;
+
+        for (int j = 0; j < numtests; j++)
+        {
+            sum += students[i].testscores[j];
+        }
+
+        students[i].average = static_cast<double>(sum) / numtests;
     }
-    cout << endl;
+}
+
+void Assigngrades(Student* students, int numstudents)
+{
+    for (int i = 0; i < numstudents; i++)
+    {
+        if (students[i].average >= 90)
+            students[i].lettergrade = 'A';
+        else if (students[i].average >= 80)
+            students[i].lettergrade = 'B';
+        else if (students[i].average >= 70)
+            students[i].lettergrade = 'C';
+        else if (students[i].average >= 60)
+            students[i].lettergrade = 'D';
+        else
+            students[i].lettergrade = 'F';
+    }
+}
+
+void Printreport(const Student* students, int numstudents)
+{
+    cout << fixed << setprecision(1);
+
+    cout << "\nCourse grade report\n";
+    cout << "--------------------------------------------\n";
+    cout << left << setw(12) << "Name"
+        << setw(10) << "Id"
+        << setw(10) << "Average"
+        << setw(6) << "Grade" << endl;
+    cout << "--------------------------------------------\n";
+
+    for (int i = 0; i < numstudents; i++)
+    {
+        cout << left << setw(12) << students[i].lastname
+            << setw(10) << students[i].studentid
+            << setw(10) << students[i].average
+            << setw(6) << students[i].lettergrade << endl;
+    }
+
+    cout << "--------------------------------------------\n";
+}
+
+void Deallocatememory(Student* students, int numstudents)
+{
+    for (int i = 0; i < numstudents; i++)
+    {
+        delete[] students[i].testscores;
+    }
+
+    delete[] students;
 }
