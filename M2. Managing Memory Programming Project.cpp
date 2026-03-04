@@ -1,5 +1,6 @@
 // M2. Managing Memory Programming Project.cpp
 // Programmer: Sean Greene
+// Program: Reverse Array Program
 // Date: 3/3/2026
 // Requirements:
 // Create a C++ program that fills an array of integers and then calls a function named ReverseArray to dynamically create a new array containing the same values in reverse order.
